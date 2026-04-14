@@ -1,0 +1,58 @@
+version: '3.8'
+
+services:
+  cms_db:
+    image: mariadb:10.6
+    container_name: cms_db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootcms
+      MYSQL_DATABASE: wordpress
+      MYSQL_USER: wpuser
+      MYSQL_PASSWORD: wppass
+    volumes:
+      - cms_db_data:/var/lib/mysql
+      - ./insertar_usuarios.sql:/docker-entrypoint-initdb.d/insertar_usuarios.sql
+    networks:
+      - red_servicios
+
+  wordpress1:
+    image: wordpress:latest
+    container_name: wordpress1
+    restart: unless-stopped
+    environment:
+      WORDPRESS_DB_HOST: cms_db:3306
+      WORDPRESS_DB_NAME: wordpress
+      WORDPRESS_DB_USER: wpuser
+      WORDPRESS_DB_PASSWORD: wppass
+    volumes:
+      - ./wp1:/var/www/html
+    networks:
+      - red_web
+      - red_servicios
+
+  wordpress2:
+    image: wordpress:latest
+    container_name: wordpress2
+    restart: unless-stopped
+    environment:
+      WORDPRESS_DB_HOST: cms_db:3306
+      WORDPRESS_DB_NAME: wordpress
+      WORDPRESS_DB_USER: wpuser
+      WORDPRESS_DB_PASSWORD: wppass
+    volumes:
+      - ./wp2:/var/www/html
+    networks:
+      - red_web
+      - red_servicios
+
+volumes:
+  cms_db_data:
+
+networks:
+  red_web:
+    external: true
+    name: p5-granjaweb_red_web
+  red_servicios:
+    external: true
+    name: p5-granjaweb_red_servicios

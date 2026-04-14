@@ -1,0 +1,28 @@
+FROM nginx:stable
+
+# 1. Instalar iptables
+RUN apt-get update && apt-get install -y iptables && apt-get clean && rm -rf /var/lib/apt/lists/*
+
+# 2. Copiar configuración personalizada de Nginx
+COPY ./P5-martinhdzruiz-nginx/martinhdzruiz-nginx-ssl.conf /etc/nginx/nginx.conf
+
+# 3. Copiar certificados SSL
+COPY ./P5-martinhdzruiz-certificados/certificado_martinhdzruiz.crt /etc/nginx/ssl/
+COPY ./P5-martinhdzruiz-certificados/certificado_martinhdzruiz.key /etc/nginx/ssl/
+
+# 4. Copiar el script de reglas IPTABLES para el balanceador
+COPY ./P5-martinhdzruiz-nginx/martin-iptables-balanceador.sh /martinhdzruiz-iptables-balanceador.sh
+RUN chmod +x /martinhdzruiz-iptables-balanceador.sh
+
+# 5. Copiar y configurar el entrypoint que aplica las reglas y lanza nginx
+COPY ./P5-martinhdzruiz-nginx/entrypoint-nginx.sh /entrypoint-nginx.sh
+RUN chmod +x /entrypoint-nginx.sh
+
+
+# 7. Exponer HTTPS
+EXPOSE 443
+EXPOSE 80
+
+
+# 8. Usar entrypoint personalizado
+ENTRYPOINT ["/entrypoint-nginx.sh"]

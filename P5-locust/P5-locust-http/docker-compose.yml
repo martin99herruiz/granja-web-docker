@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  master-martinhdzruiz:
+    build: .
+    ports:
+      - "8088:8089"
+    volumes:
+      - ./:/mnt/locust
+      - ./hosts:/etc/hosts:ro
+    command: -f /mnt/locust/locustfile.py --master -H http://cms.p5.local
+    networks:
+      red_web:
+        ipv4_address: 192.168.10.70
+
+  worker-martinhdzruiz:
+    build: .
+    volumes:
+      - ./:/mnt/locust
+      - ./hosts:/etc/hosts:ro
+
+    command: -f /mnt/locust/locustfile.py --worker --master-host master-martinhdzruiz
+    depends_on:
+      - master-martinhdzruiz
+    deploy:
+      replicas: 4
+    networks:
+      - red_web
+
+networks:
+  red_web:
+    external: true
+    name: p5-granjaweb_red_web

@@ -1,0 +1,185 @@
+version: '3.8'
+
+services:
+  web1:
+    build:
+      context: .
+      dockerfile: P5-martinhdzruiz-apache/DockerFileApacheP5
+    image: martinhdzruiz-apache-image:p5
+    container_name: web1
+    volumes:
+      - ./web_martinhdzruiz:/var/www/html
+      - ./P5-martinhdzruiz-certificados:/etc/apache2/ssl
+    networks:
+      red_web:
+        ipv4_address: 192.168.10.2
+      red_servicios:
+        ipv4_address: 192.168.20.2
+    cap_add:
+      - NET_ADMIN
+
+
+  web2:
+    build:
+      context: .
+      dockerfile: P5-martinhdzruiz-apache/DockerFileApacheP5
+    image: martinhdzruiz-apache-image:p5
+    container_name: web2
+    volumes:
+      - ./web_martinhdzruiz:/var/www/html
+      - ./P5-martinhdzruiz-certificados:/etc/apache2/ssl
+    networks:
+      red_web:
+        ipv4_address: 192.168.10.3
+      red_servicios:
+        ipv4_address: 192.168.20.3
+    cap_add:
+      - NET_ADMIN
+ 
+
+  web3:
+    build:
+      context: .
+      dockerfile: P5-martinhdzruiz-apache/DockerFileApacheP5
+    image: martinhdzruiz-apache-image:p5
+    container_name: web3
+    volumes:
+      - ./web_martinhdzruiz:/var/www/html
+      - ./P5-martinhdzruiz-certificados:/etc/apache2/ssl
+    networks:
+      red_web:
+        ipv4_address: 192.168.10.4
+      red_servicios:
+        ipv4_address: 192.168.20.4
+    cap_add:
+      - NET_ADMIN
+
+
+  web4:
+    build:
+      context: .
+      dockerfile: P5-martinhdzruiz-apache/DockerFileApacheP5
+    image: martinhdzruiz-apache-image:p5
+    container_name: web4
+    volumes:
+      - ./web_martinhdzruiz:/var/www/html
+      - ./P5-martinhdzruiz-certificados:/etc/apache2/ssl
+    networks:
+      red_web:
+        ipv4_address: 192.168.10.5
+      red_servicios:
+        ipv4_address: 192.168.20.5
+    cap_add:
+      - NET_ADMIN
+  
+
+  web5:
+    build:
+      context: .
+      dockerfile: P5-martinhdzruiz-apache/DockerFileApacheP5
+    image: martinhdzruiz-apache-image:p5
+    container_name: web5
+    volumes:
+      - ./web_martinhdzruiz:/var/www/html
+      - ./P5-martinhdzruiz-certificados:/etc/apache2/ssl
+    networks:
+      red_web:
+        ipv4_address: 192.168.10.6
+      red_servicios:
+        ipv4_address: 192.168.20.6
+    cap_add:
+      - NET_ADMIN
+
+
+
+  web6:
+    build:
+      context: .
+      dockerfile: P5-martinhdzruiz-apache/DockerFileApacheP5
+    image: martinhdzruiz-apache-image:p5
+    container_name: web6
+    volumes:
+      - ./web_martinhdzruiz:/var/www/html
+      - ./P5-martinhdzruiz-certificados:/etc/apache2/ssl
+    networks:
+      red_web:
+        ipv4_address: 192.168.10.7
+      red_servicios:
+        ipv4_address: 192.168.20.7
+    cap_add:
+      - NET_ADMIN
+  
+  web7:
+    build:
+      context: .
+      dockerfile: P5-martinhdzruiz-apache/DockerFileApacheP5
+    image: martinhdzruiz-apache-image:p5
+    container_name: web7
+    volumes:
+      - ./web_martinhdzruiz:/var/www/html
+      - ./P5-martinhdzruiz-certificados:/etc/apache2/ssl
+    networks:
+      red_web:
+        ipv4_address: 192.168.10.8
+      red_servicios:
+        ipv4_address: 192.168.20.8
+    cap_add:
+      - NET_ADMIN
+   
+  web8:
+    build:
+      context: .
+      dockerfile: P5-martinhdzruiz-apache/DockerFileApacheP5
+    image: martinhdzruiz-apache-image:p5
+    container_name: web8
+    volumes:
+      - ./web_martinhdzruiz:/var/www/html
+      - ./P5-martinhdzruiz-certificados:/etc/apache2/ssl
+    networks:
+      red_web:
+        ipv4_address: 192.168.10.9
+      red_servicios:
+        ipv4_address: 192.168.20.9
+    cap_add:
+      - NET_ADMIN
+   
+  balanceador-nginx-ssl:
+    build:
+      context: .
+      dockerfile: P5-martinhdzruiz-nginx/DockerFileNginxP5
+    image: martinhdzruiz-nginx-image:p5
+    container_name: balanceador-nginx-ssl
+    depends_on:
+      - web1
+      - web2
+      - web3
+      - web4
+      - web5
+      - web6
+      - web7
+      - web8
+    volumes:
+      - ./P5-martinhdzruiz-certificados:/etc/nginx/ssl
+      - ./P5-martinhdzruiz-nginx/martinhdzruiz-nginx-ssl.conf:/etc/nginx/nginx.conf
+    
+    cap_add:
+      - NET_ADMIN
+    ports:
+      - "443:443"
+      - "80:80"
+    networks:
+      red_web:
+        ipv4_address: 192.168.10.50
+
+networks:
+  red_web:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 192.168.10.0/24
+
+  red_servicios:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 192.168.20.0/24
